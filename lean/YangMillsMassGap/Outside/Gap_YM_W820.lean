@@ -1,0 +1,7 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.V3Defs
+import YangMillsMassGap.Research.UniversalSingleScalePiFluxCeiling
+
+theorem gap_YM_W820 : YangMillsMassGap.Research.UniversalSingleScalePiFluxCeiling.Stmt_UniversalSingleScalePiFluxCeilingN2Div32 := by
+  exact YangMillsMassGap.Research.UniversalSingleScalePiFluxCeiling.universal_single_scale_pi_flux_ceiling

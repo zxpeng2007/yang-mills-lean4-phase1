@@ -1,0 +1,6 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.CoarseStiffnessTrichotomyRG
+
+theorem gap_YM_W1506 : YangMillsMassGap.Research.CoarseStiffnessTrichotomyRG.Stmt_CoarseStiffnessTrichotomyRG :=
+  YangMillsMassGap.Research.CoarseStiffnessTrichotomyRG.coarse_stiffness_trichotomy_rg

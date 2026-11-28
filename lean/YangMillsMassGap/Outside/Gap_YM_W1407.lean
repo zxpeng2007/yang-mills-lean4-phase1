@@ -1,0 +1,7 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.GaugeAction
+import YangMillsMassGap.Research.FiveDimSUNCoulombSuperFilter
+
+theorem gap_YM_W1407 :
+    YangMillsMassGap.Research.FiveDimSUNCoulombSuperFilter.Stmt_FiveDimSUNCoulombSuperFilter :=
+  YangMillsMassGap.Research.FiveDimSUNCoulombSuperFilter.five_dim_sun_coulomb_super_filter

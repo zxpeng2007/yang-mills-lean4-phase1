@@ -1,0 +1,7 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.V3Defs
+import YangMillsMassGap.Research.UnconditionalPerTorusV3HSDecay
+
+theorem gap_YM_W807 : YangMillsMassGap.Research.UnconditionalPerTorusV3HSDecay.Stmt_UnconditionalPerTorusV3HSAndPiecewiseBBD := by
+  exact YangMillsMassGap.Research.UnconditionalPerTorusV3HSDecay.unconditional_perTorusV3_hs_and_piecewise_bbd

@@ -1,0 +1,6 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.ChromaticDecimationTwoScaleLSI4D
+
+theorem gap_YM_W1504 : YangMillsMassGap.Research.ChromaticDecimationTwoScaleLSI4D.Stmt_ChromaticDecimationTwoScaleLSI4D :=
+  YangMillsMassGap.Research.ChromaticDecimationTwoScaleLSI4D.chromatic_decimation_two_scale_lsi_4d

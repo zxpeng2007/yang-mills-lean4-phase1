@@ -1,0 +1,6 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.TwoScalePoincareHSBridge4D
+
+theorem gap_YM_W1505 : YangMillsMassGap.Research.TwoScalePoincareHSBridge4D.Stmt_TwoScalePoincareHSBridge4D :=
+  YangMillsMassGap.Research.TwoScalePoincareHSBridge4D.two_scale_poincare_hs_bridge_4d

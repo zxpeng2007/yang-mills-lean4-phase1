@@ -1,0 +1,8 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.OrthantCornerHessianSharpening
+
+open YangMillsMassGap
+
+theorem gap_YM_W818 : YangMillsMassGap.Research.OrthantCornerHessianSharpening.Stmt_OrthantCornerBakryEmerySharpening := by
+  exact YangMillsMassGap.Research.OrthantCornerHessianSharpening.orthant_corner_bakry_emery_sharpening

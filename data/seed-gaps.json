@@ -1,0 +1,212 @@
+{
+  "release": "v1.0-phase1-crown-jewels",
+  "gaps": [
+    {
+      "id": "YM-G01",
+      "track": "gauge",
+      "title": "Plaquette Holonomy Gauge Covariance (U_p(g\u00b7U) = g(x) U_p g(x)\u207b\u00b9)",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_G01.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_G01",
+      "theoremName": "gap_YM_G01",
+      "expectedConst": "YangMillsMassGap.Programs.GaugeAction.Stmt_PlaquetteCovariance",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.GaugeAction"
+      ],
+      "statementHash": "561798c7edc9c3615551eef473c555f26d8df2e5dcce9912fc9821ad4a74a9e5"
+    },
+    {
+      "id": "YM-W806",
+      "track": "rg_bridge",
+      "title": "UnconditionalHelfferSjostrand4D",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W806.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W806",
+      "theoremName": "gap_YM_W806",
+      "expectedConst": "YangMillsMassGap.Research.UnconditionalHelfferSjostrand4D.Stmt_UnconditionalHelfferSjostrandDecay4D",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.UnconditionalHelfferSjostrand4D"
+      ],
+      "statementHash": "a4dba8beb8788c52f50814a1a89db65a47fb70d93fdc256c3b76afa71217668b"
+    },
+    {
+      "id": "YM-W807",
+      "track": "rg_bridge",
+      "title": "UnconditionalPerTorusV3HSDecay",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W807.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W807",
+      "theoremName": "gap_YM_W807",
+      "expectedConst": "YangMillsMassGap.Research.UnconditionalPerTorusV3HSDecay.Stmt_UnconditionalPerTorusV3HSAndPiecewiseBBD",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.UnconditionalPerTorusV3HSDecay"
+      ],
+      "statementHash": "7ed720938f60d0ec616a128190511273789ea6eff57909c054674ff748f85b95"
+    },
+    {
+      "id": "YM-W818",
+      "track": "rg_bridge",
+      "title": "OrthantCornerHessianSharpening",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W818.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W818",
+      "theoremName": "gap_YM_W818",
+      "expectedConst": "YangMillsMassGap.Research.OrthantCornerHessianSharpening.Stmt_OrthantCornerBakryEmerySharpening",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.OrthantCornerHessianSharpening"
+      ],
+      "statementHash": "d971a193f88aa161d34263143aea15032b4e2ec0497c19d9707f266d50998c4e"
+    },
+    {
+      "id": "YM-W819",
+      "track": "rg_bridge",
+      "title": "TemporalAxialBakryEmeryBreak",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W819.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W819",
+      "theoremName": "gap_YM_W819",
+      "expectedConst": "YangMillsMassGap.Research.TemporalAxialBakryEmeryBreak.Stmt_TemporalAxialBakryEmeryN2Div37",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.TemporalAxialBakryEmeryBreak"
+      ],
+      "statementHash": "05b64004d42c97d2a564486f982581bba994390a599a5a0e666c79f0519f9b0c"
+    },
+    {
+      "id": "YM-W820",
+      "track": "rg_bridge",
+      "title": "UniversalSingleScalePiFluxCeiling",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W820.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W820",
+      "theoremName": "gap_YM_W820",
+      "expectedConst": "YangMillsMassGap.Research.UniversalSingleScalePiFluxCeiling.Stmt_UniversalSingleScalePiFluxCeilingN2Div32",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.UniversalSingleScalePiFluxCeiling"
+      ],
+      "statementHash": "32889f59cc000b32dbb94650853c9acef6ce193e8b6e8238b8cfe362cde13259"
+    },
+    {
+      "id": "YM-W1020",
+      "track": "strong_coupling",
+      "title": "TemporalAxialDobrushin4D",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1020.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1020",
+      "theoremName": "gap_YM_W1020",
+      "expectedConst": "YangMillsMassGap.Research.TemporalAxialDobrushin4D.Stmt_TemporalAxialDobrushin4D",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.StrongCoupling",
+        "YangMillsMassGap.Research.TemporalAxialDobrushin4D"
+      ],
+      "statementHash": "39dee68355378717e8719ab3059de836b3d78c0ef17f5e408f7ca4d0155be38c"
+    },
+    {
+      "id": "YM-W1407",
+      "track": "gauge",
+      "title": "FiveDimSUNCoulombSuperFilter",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1407.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1407",
+      "theoremName": "gap_YM_W1407",
+      "expectedConst": "YangMillsMassGap.Research.FiveDimSUNCoulombSuperFilter.Stmt_FiveDimSUNCoulombSuperFilter",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.GaugeAction",
+        "YangMillsMassGap.Research.FiveDimSUNCoulombSuperFilter"
+      ],
+      "statementHash": "1a16803931f53750de4cd51b5f5afbfdf60ae38b02fc7106ed925f8396070099"
+    },
+    {
+      "id": "YM-W1501",
+      "track": "strong_coupling",
+      "title": "[Audit/Soundness] SingleScaleBaseline Consolidation & Non-Vacuity Witnesses",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1501.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1501",
+      "theoremName": "gap_YM_W1501",
+      "expectedConst": "YangMillsMassGap.Research.SingleScaleBaseline.Stmt_SingleScaleBaseline",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.StrongCoupling",
+        "YangMillsMassGap.Research.SingleScaleBaseline"
+      ],
+      "statementHash": "d5b3e1e3912060947c64892b62b715c1c9ce295a3bab2b81983242769df0266a"
+    },
+    {
+      "id": "YM-W1503",
+      "track": "rg_bridge",
+      "title": "[Two-Scale Step] Two-Scale Conditional LSI, Large-Beta Cell & Saddle Bypass",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1503.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1503",
+      "theoremName": "gap_YM_W1503",
+      "expectedConst": "YangMillsMassGap.Research.TwoScaleConditionalLSIStep.Stmt_TwoScaleConditionalLSIStep",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.TwoScaleConditionalLSIStep"
+      ],
+      "statementHash": "631211a3b793c27239e73514d5cc4491e24a0a8c3193e8d26826836839c84116"
+    },
+    {
+      "id": "YM-W1504",
+      "track": "rg_bridge",
+      "title": "[Two-Scale Step] 4D Chromatic Plaquette-Disjoint Two-Scale LSI & Fiber Split",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1504.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1504",
+      "theoremName": "gap_YM_W1504",
+      "expectedConst": "YangMillsMassGap.Research.ChromaticDecimationTwoScaleLSI4D.Stmt_ChromaticDecimationTwoScaleLSI4D",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.ChromaticDecimationTwoScaleLSI4D"
+      ],
+      "statementHash": "dad65ae4c634faf97936dcb8008cc4f4b5e84ec5478cbc29b991b00c56d028cc"
+    },
+    {
+      "id": "YM-W1505",
+      "track": "rg_bridge",
+      "title": "[Two-Scale Step] Conditional Poincare Composition, Block HS Schur Complement & YM-W806 Bridge",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1505.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1505",
+      "theoremName": "gap_YM_W1505",
+      "expectedConst": "YangMillsMassGap.Research.TwoScalePoincareHSBridge4D.Stmt_TwoScalePoincareHSBridge4D",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.TwoScalePoincareHSBridge4D"
+      ],
+      "statementHash": "30e890a40f2ffa1d6b902487f08df05331af896e2794fcf65241539f4f309d8c"
+    },
+    {
+      "id": "YM-W1506",
+      "track": "rg_bridge",
+      "title": "[Two-Scale Step] Coarse a->2a Effective Stiffness Trichotomy (5D SU(N) / 4D U(1) / 4D SU(N))",
+      "status": "verified",
+      "targetFile": "lean/YangMillsMassGap/Outside/Gap_YM_W1506.lean",
+      "module": "YangMillsMassGap.Outside.Gap_YM_W1506",
+      "theoremName": "gap_YM_W1506",
+      "expectedConst": "YangMillsMassGap.Research.CoarseStiffnessTrichotomyRG.Stmt_CoarseStiffnessTrichotomyRG",
+      "requiredImports": [
+        "YangMillsMassGap.Defs",
+        "YangMillsMassGap.Programs.ContinuumBridge",
+        "YangMillsMassGap.Research.CoarseStiffnessTrichotomyRG"
+      ],
+      "statementHash": "fc8df028839da78617345a17a85a8c27b70ffe50495719ea701c6a7703f080e3"
+    }
+  ]
+}

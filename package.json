@@ -1,0 +1,15 @@
+{
+  "name": "yang-mills-lean4-phase1",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lean 4 verification manifest for Phase 1 multiscale 4D SU(N) lattice Yang-Mills formalization",
+  "license": "MIT",
+  "scripts": {
+    "check": "node tools/check-lean.mjs",
+    "verify-pins": "node tools/pin-statements.mjs --verify",
+    "test": "node tests/verify-all.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

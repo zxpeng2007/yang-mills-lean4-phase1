@@ -1,0 +1,7 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.TemporalAxialBakryEmeryBreak
+
+theorem gap_YM_W819 :
+    YangMillsMassGap.Research.TemporalAxialBakryEmeryBreak.Stmt_TemporalAxialBakryEmeryN2Div37 := by
+  exact YangMillsMassGap.Research.TemporalAxialBakryEmeryBreak.temporalAxialBakryEmeryN2Div37

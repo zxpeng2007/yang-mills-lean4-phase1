@@ -1,0 +1,20 @@
+# Lean / Lake build artifacts
+lean/.lake/
+lean/lake-packages/
+
+# Runtime / temporary files
+data/state.json
+data/*.tmp.*
+*.log
+.DS_Store
+node_modules/
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc

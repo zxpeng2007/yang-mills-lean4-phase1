@@ -1,0 +1,6 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.TwoScaleConditionalLSIStep
+
+theorem gap_YM_W1503 : YangMillsMassGap.Research.TwoScaleConditionalLSIStep.Stmt_TwoScaleConditionalLSIStep :=
+  YangMillsMassGap.Research.TwoScaleConditionalLSIStep.two_scale_conditional_lsi_step

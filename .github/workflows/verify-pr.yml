@@ -1,0 +1,150 @@
+name: Verify PaperCrownJewels (Lean 4 Kernel & Anti-Cheat)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-crown-jewels:
+    name: Build, Kernel Replay, Axiom Audit & Anti-Cheat
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install elan (Lean 4 toolchain manager)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Forbidden-token static scan across exported Lean modules
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          patterns = [
+              ("sorry", r"\bsorry\b"), ("admit", r"\badmit\b"), ("axiom", r"\baxiom\b"),
+              ("opaque", r"\bopaque\b"), ("unsafe", r"\bunsafe\b"), ("native_decide", r"\bnative_decide\b"),
+              ("implemented_by", r"\bimplemented_by\b"), ("extern", r"@\[[^\]]*\bextern\b"),
+              ("partial", r"\bpartial\s+(def|theorem|lemma)\b"),
+              ("macro_injection", r"\b(macro_rules|elab_rules|elab|syntax)\b"),
+              ("init_hack", r"@\[[^\]]*\binit\b"), ("dbg_trace", r"\bdbg_trace\b"),
+              ("#eval", r"#eval\b"), ("#guard", r"#guard\b"),
+              ("run_cmd", r"\b(run_cmd|run_tac|run_elab|run_meta|by_elab)\b"),
+              ("initialize", r"\b(initialize|builtin_initialize)\b"),
+              ("simproc", r"\b(simproc|dsimproc|simproc_decl|dsimproc_decl)\b"),
+              ("meta_code", r"\bmeta\s+(def|instance|section|import|structure|inductive|abbrev)\b"),
+              ("io", r"\b(IO|EIO|BaseIO|System)\b|\bunsafe[A-Z]\w*"),
+              ("skip_kernel", r"\bdebug\.skipKernelTC\b|\bset_option\s+debug\."),
+              ("native_reduction", r"\b(ofReduceBool|reduceBool|ofReduceNat|reduceNat)\b|\+native\b"),
+          ]
+          def strip_comments(src):
+              out, i, depth, in_str = [], 0, 0, False
+              n = len(src)
+              while i < n:
+                  c, nxt = src[i], src[i+1] if i+1 < n else ""
+                  if depth > 0:
+                      if c == "/" and nxt == "-": depth += 1; i += 2
+                      elif c == "-" and nxt == "/": depth -= 1; i += 2
+                      else:
+                          if c == "\n": out.append("\n")
+                          i += 1
+                      continue
+                  if in_str:
+                      out.append(c)
+                      if c == "\\" and i+1 < n: out.append(nxt); i += 2
+                      else:
+                          if c == '"': in_str = False
+                          i += 1
+                      continue
+                  if c == '"': in_str = True; out.append(c); i += 1
+                  elif c == "-" and nxt == "-":
+                      while i < n and src[i] != "\n": i += 1
+                  elif c == "/" and nxt == "-": depth = 1; i += 2
+                  else: out.append(c); i += 1
+              return "".join(out)
+          hits = []
+          for p in sorted(pathlib.Path("lean/YangMillsMassGap").rglob("*.lean")):
+              raw = p.read_text(encoding="utf-8")
+              stripped = strip_comments(raw)
+              for name, pat in patterns:
+                  target = raw if name in ("#eval","#guard","run_cmd","initialize","simproc","meta_code","io","skip_kernel","native_reduction") else stripped
+                  if re.search(pat, target):
+                      hits.append((str(p), name))
+          if hits:
+              print("FORBIDDEN_HITS:", hits)
+              sys.exit(1)
+          print("STATIC_SCAN_OK: 0 forbidden tokens across all exported Lean modules.")
+          PY
+
+      - name: Fetch Mathlib precompiled cache & build PaperCrownJewels
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build YangMillsMassGap.PaperCrownJewels YangMillsMassGap.Outside.Gap_YM_G01
+
+      - name: Run CheckLemma.lean kernel replay on sub-manifests and full PaperCrownJewels
+        working-directory: lean
+        run: |
+          run_check() {
+            echo "=== CheckLemma: $1 ==="
+            out=$(lake env lean --run CheckLemma.lean "$1" "$2" "$3")
+            echo "$out" | head -n 5
+            echo "$out" | grep -q "PASS:"
+            echo "$out" | grep -q "REPLAY: verified"
+            echo "$out" | grep -q "AXIOMS: \[propext, Classical.choice, Quot.sound\]"
+          }
+          run_check \
+            YangMillsMassGap.Research.CrownJewelsPart1_SingleScaleAndFibers \
+            YangMillsMassGap.PaperCrownJewels.SingleScaleObstructions.frozen_single_scale_baseline \
+            YangMillsMassGap.Research.SingleScaleBaseline.Stmt_SingleScaleBaseline
+          run_check \
+            YangMillsMassGap.Research.CrownJewelsPart2_TwoScale4D \
+            YangMillsMassGap.PaperCrownJewels.verify_part2_against_W1505 \
+            YangMillsMassGap.Research.TwoScalePoincareHSBridge4D.Stmt_TwoScalePoincareHSBridge4D
+          run_check \
+            YangMillsMassGap.Research.CrownJewelsPart3_RGTrichotomy \
+            YangMillsMassGap.PaperCrownJewels.SuperFilterAndRGTrichotomy.scale_doubling_coarse_stiffness_trichotomy \
+            YangMillsMassGap.Research.CoarseStiffnessTrichotomyRG.Stmt_CoarseStiffnessTrichotomyRG
+          run_check \
+            YangMillsMassGap.PaperCrownJewels \
+            YangMillsMassGap.PaperCrownJewels.verify_part1 \
+            YangMillsMassGap.PaperCrownJewels.Stmt_CrownJewelsPart1
+
+      - name: Audit axioms across all 14 exported PaperCrownJewels theorems
+        working-directory: lean
+        run: |
+          out=$(lake env lean --stdin <<'EOF'
+          import YangMillsMassGap.PaperCrownJewels
+          open YangMillsMassGap.PaperCrownJewels
+          #print axioms SingleScaleObstructions.single_scale_hessian_sharpening_37_17
+          #print axioms SingleScaleObstructions.universal_single_scale_piflux_ceiling_32
+          #print axioms SingleScaleObstructions.temporal_axial_dobrushin_2x_widening
+          #print axioms SingleScaleObstructions.temporal_axial_be_break
+          #print axioms SingleScaleObstructions.frozen_single_scale_baseline
+          #print axioms CompactFiberDichotomy.su2_well_conditioned_poincare_vs_lsi_dichotomy
+          #print axioms CompactFiberDichotomy.sun_frustrated_double_well_exp_collapse
+          #print axioms Multiscale4DFunctionalInequalities.fourD_chromatic_8color_exact_disintegration
+          #print axioms Multiscale4DFunctionalInequalities.two_scale_conditional_lsi_and_peierls_bridge
+          #print axioms Multiscale4DFunctionalInequalities.two_scale_poincare_helffer_sjostrand_4D_bridge
+          #print axioms SuperFilterAndRGTrichotomy.dual_superfilter_coarse_marginal_isolation
+          #print axioms SuperFilterAndRGTrichotomy.scale_doubling_coarse_stiffness_trichotomy
+          #print axioms SuperFilterAndRGTrichotomy.crown_jewels_simultaneous_nonvacuity_witness
+          #print axioms paper_crown_jewels
+          EOF
+          )
+          echo "$out"
+          ! echo "$out" | grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"
+
+      - name: Run release anti-cheat & statement-pin unit tests
+        run: node tests/verify-all.mjs

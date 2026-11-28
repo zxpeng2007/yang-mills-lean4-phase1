@@ -1,0 +1,9 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.ContinuumBridge
+import YangMillsMassGap.Research.UnconditionalHelfferSjostrand4D
+
+open YangMillsMassGap
+
+theorem gap_YM_W806 :
+    YangMillsMassGap.Research.UnconditionalHelfferSjostrand4D.Stmt_UnconditionalHelfferSjostrandDecay4D := by
+  exact YangMillsMassGap.Research.UnconditionalHelfferSjostrand4D.unconditional_helffer_sjostrand_decay_4d

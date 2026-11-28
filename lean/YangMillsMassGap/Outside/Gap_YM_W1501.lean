@@ -1,0 +1,6 @@
+import YangMillsMassGap.Defs
+import YangMillsMassGap.Programs.StrongCoupling
+import YangMillsMassGap.Research.SingleScaleBaseline
+
+theorem gap_YM_W1501 : YangMillsMassGap.Research.SingleScaleBaseline.Stmt_SingleScaleBaseline :=
+  YangMillsMassGap.Research.SingleScaleBaseline.single_scale_baseline
