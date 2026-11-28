@@ -44,7 +44,7 @@ AXIOMS: [propext, Classical.choice, Quot.sound]
 ## Documentation & Paper
 
 - **Complete Theorem Index, SHA-256 Statement Hashes, Scope Matrix, and Modular Replay Commands**: [`PAPER_MANIFEST.md`](PAPER_MANIFEST.md)
-- **Manuscript Source**: [`paper/paper.tex`](paper/paper.tex) (bibliography: [`paper/references.bib`](paper/references.bib))
+- **Manuscript**: [`paper/yangmills-phase1.pdf`](paper/yangmills-phase1.pdf) (source: [`paper/paper.tex`](paper/paper.tex), bibliography: [`paper/references.bib`](paper/references.bib))
 - **Flagship Lean 4 Entrypoint**: [`lean/YangMillsMassGap/PaperCrownJewels.lean`](lean/YangMillsMassGap/PaperCrownJewels.lean)
 - **Modular Sub-Manifests** (< 120 s kernel replay each):
   - [`CrownJewelsPart1_SingleScaleAndFibers.lean`](lean/YangMillsMassGap/Research/CrownJewelsPart1_SingleScaleAndFibers.lean) — Single-scale obstructions & compact fiber dichotomy

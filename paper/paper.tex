@@ -8,6 +8,7 @@
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage{enumitem}
+\emergencystretch=1.5em
 
 \hypersetup{
   colorlinks=true,
@@ -79,7 +80,7 @@ Yet two persistent pathologies affect both informal arguments and recent automat
   \item \textbf{Super-filter blindness:} Local Gaussian or small-field positivity arguments often apply verbatim to 4D $\U(1)$ lattice gauge theory (which exhibits a deconfined massless photon phase at large $\beta$~\cite{Guth1980,FrohlichSpencer1982}) and 5D $\SU(N)$ lattice gauge theory (which is non-renormalizable and deconfined at weak coupling). Any proof architecture claiming a uniform mass gap must rigorously fail on both models.
 \end{enumerate}
 
-In this paper, we report a fully machine-checked Lean~4 / Mathlib4 formalization (\texttt{YangMillsMassGap.PaperCrownJewels}) built directly on concrete Mathlib Haar measures (\texttt{Matrix.specialUnitaryGroup}, \texttt{Measure.haar}, \texttt{Measure.pi}) with zero custom axioms and full kernel replay~\cite{Mathlib4}.
+In this paper, we report a fully machine-checked Lean~4 / Mathlib4 formalization (\texttt{YangMills\allowbreak MassGap.\allowbreak Paper\allowbreak CrownJewels}) built directly on concrete Mathlib Haar measures (\texttt{Matrix.\allowbreak special\allowbreak UnitaryGroup}, \texttt{Measure.\allowbreak haar}, \texttt{Measure.\allowbreak pi}) with zero custom axioms and full kernel replay~\cite{Mathlib4}.
 Rather than asserting an unconditional solution to the continuum mass gap, our library achieves two complementary goals: (1)~it provides a verified mathematical anatomy of why single-scale curvature and single-link fiber LSI fail at weak coupling, and (2)~it builds an exact 4D chromatic two-scale functional-inequality bridge paired with formal 4D~$\U(1)$ and 5D~$\SU(N)$ super-filters and a scale-doubling ($a \to 2a$) asymptotic-freedom separation.
 
 \subsection*{Summary of Main Contributions}
@@ -104,7 +105,7 @@ We work on two concrete four-dimensional finite lattice geometries:
   \item \textbf{Open finite boxes} (\texttt{SymmetricBox $\Lambda$}): finite hypercubic boxes with free boundary conditions, where temporal links form a cycle-free spanning forest ($U_0 = I$ fixes temporal-axial gauge with no residual Polyakov-loop holonomies).
   \item \textbf{Periodic 4-tori} (\texttt{V3.PerTorusV3 $\Lambda$}): finite tori $\T^4_L$ supporting translation invariance, exact $\pi$-flux checkerboard saddles, and iterated thermodynamic limits $\lim_{L_s \to \infty}\lim_{L_t \to \infty}$.
 \end{itemize}
-Given link configurations $U = (U_e)_{e \in \Lambda_1} \in \SU(N)^{\Lambda_1}$, each elementary plaquette $p = (e_1,e_2,e_3,e_4)$ carries the holonomy $U_p = U_{e_1} U_{e_2} U_{e_3}^\dagger U_{e_4}^\dagger$. The concrete Wilson probability measure (\texttt{boxWilsonMeasure N $\beta$ $\Lambda$} on open boxes, and its periodic counterpart on \texttt{PerTorusV3}) is defined as
+Given link configurations $U = (U_e)_{e \in \Lambda_1} \in \SU(N)^{\Lambda_1}$, each elementary plaquette $p = (e_1,e_2,e_3,e_4)$ carries the holonomy $U_p = U_{e_1} U_{e_2} U_{e_3}^\dagger U_{e_4}^\dagger$. The concrete Wilson probability measure (\texttt{boxWilson\allowbreak Measure N $\beta$ $\Lambda$} on open boxes, and its periodic counterpart on \texttt{PerTorusV3}) is defined as
 \begin{equation}
   \mathrm{d}\mu_{N,\beta,\Lambda}(U)
   = \frac{1}{Z_{N,\beta,\Lambda}}
@@ -114,11 +115,11 @@ Given link configurations $U = (U_e)_{e \in \Lambda_1} \in \SU(N)^{\Lambda_1}$, 
 A probability measure $\mu$ equipped with a carr\'e du champ $\Gamma(f,f)$ satisfies the \emph{Poincar\'e inequality} $\mathrm{PI}(\lambda)$ if $\Var_\mu(f) \le \frac{1}{\lambda}\int \Gamma(f,f)\dd\mu$, and the \emph{Log-Sobolev inequality} $\LSI(\gamma)$ if $\Ent_\mu(f^2) \le \frac{2}{\gamma}\int \Gamma(f,f)\dd\mu$ for smooth test functions $f$.
 
 \subsection{Kernel Verification and Anti-Cheat Discipline}
-Because Lean~4 executes metaprograms during elaboration and permits axiom or wrapper shortcuts, every theorem in our flagship manifest \texttt{YangMillsMassGap.PaperCrownJewels} passes a four-stage verification gate implemented in \texttt{tools/check-lean.mjs} and \texttt{lean/CheckLemma.lean}:
+Because Lean~4 executes metaprograms during elaboration and permits axiom or wrapper shortcuts, every theorem in our flagship manifest \texttt{YangMillsMassGap.\allowbreak PaperCrownJewels} passes a four-stage verification gate implemented in \texttt{tools/check-lean.mjs} and \texttt{lean/CheckLemma.lean}:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Compile-time code-execution ban:} Both comment-stripped and raw source files (preventing raw-string \texttt{r\#"..."\#} bypasses) are scanned over the entire transitive project import closure to reject \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{opaque}, \texttt{unsafe}, \texttt{native\_decide}, \texttt{\#eval}, \texttt{\#guard}, \texttt{run\_cmd}/\texttt{run\_elab}, \texttt{initialize}, \texttt{simproc}, \texttt{meta}, \texttt{IO}/\texttt{System}, and \texttt{set\_option debug.*}.
   \item \textbf{OS-level build sandboxing:} On macOS, \texttt{lake build} and kernel auditing execute under a deny-by-default \texttt{sandbox-exec} Seatbelt profile that blocks network access, keychain access, and writes outside \texttt{lean/.lake/build} (excluding \texttt{bin/}).
-  \item \textbf{Full kernel replay and axiom audit:} \texttt{CheckLemma.lean} invokes \texttt{Kernel.Environment.replay} across all transitive project declarations (10{,}599 declarations across 73 modules for the full manifest) and verifies via \texttt{Lean.collectAxioms} that only Lean's three foundational axioms \texttt{[propext, Classical.choice, Quot.sound]} appear.
+  \item \textbf{Full kernel replay and axiom audit:} \texttt{CheckLemma.lean} invokes \texttt{Kernel.\allowbreak Environment.\allowbreak replay} across all transitive project declarations (10{,}599 declarations across 73 modules for the full manifest) and verifies via \texttt{Lean.\allowbreak collectAxioms} that only Lean's three foundational axioms \texttt{[propext, Classical.choice, Quot.sound]} appear.
   \item \textbf{Cryptographic statement pinning and non-vacuity:} Each verified theorem's canonical kernel statement DAG is hashed via SHA-256 and pinned in \texttt{data/statement-hashes.json}, and concrete simultaneous witness theorems instantiate all hypotheses at explicit $(N, L, \beta)$ values to rule out vacuous hypothesis bundles.
 \end{enumerate}
 
@@ -210,7 +211,7 @@ For the concrete single-link fiber measure \texttt{singleLinkFiberMeasure N $\be
 \begin{remark}[Automated Counterexample Discovery in Blueprint Verification]
 During formalization of Theorem~\ref{thm:frustrated}, our initial informal blueprint proposed embedding an $\SU(3)$ center-type witness $A_3 = \operatorname{diag}(e^{2\pi i/3}, e^{2\pi i/3}, e^{2\pi i/3}, 1, \dots, 1)$ into $\SU(N)$ for all $N \ge 3$.
 Proof-search failure in Lean exposed a genuine Lie-group counterexample: at $N = 4$, the diagonal path $U_{\mathrm{opt}} = \operatorname{diag}(e^{i\theta}, e^{i\theta}, e^{i\theta}, e^{-3i\theta})$ with $\cos\theta = -\sqrt{3/8}$ beats $A_3^{\pm 1}$ ($11.0227 > 10.5$), and for $N \ge 10$ the phase detour $U_{\mathrm{bypass}} = \operatorname{diag}(-1,-1,-1, e^{i\pi/(N-3)}, \dots)$ collapses the barrier from $\Omega(\beta/N)$ to $O(\beta/N^2)$.
-Replacing $A_3$ with the full-rank parity-split witnesses $A_{\mathrm{odd}}$ and $A_{\mathrm{even}}$ restored the uniform $\Delta E \ge 3/10$ barrier verified in \texttt{ChromaticDecimationTwoScaleLSI4D.lean} (\texttt{frustrated\_double\_well\_barrier\_allN}).
+Replacing $A_3$ with the full-rank parity-split witnesses $A_{\mathrm{odd}}$ and $A_{\mathrm{even}}$ restored the uniform $\Delta E \ge 3/10$ barrier verified in \texttt{ChromaticDecimation\allowbreak TwoScaleLSI4D.lean} (\texttt{frustrated\_\allowbreak double\_\allowbreak well\_\allowbreak barrier\_\allowbreak allN}).
 \end{remark}
 
 % ==============================================================================
@@ -224,8 +225,8 @@ A common geometric pitfall when lifting spin-system two-scale methods~\cite{Otto
 \label{thm:chromatic}
 On every open 4D box \texttt{SymmetricBox $\Lambda$} and for every $N \ge 2$ and $\beta \in \R$:
 \begin{enumerate}[leftmargin=1.5em]
-  \item Naive odd/even site-parity link subsets fail plaquette-disjointness (\texttt{siteCheckerboard\_not\_plaquette\_disjoint}).
-  \item Partitioning $\Lambda_1$ into $8$ transverse-parity colors $c \in \texttt{Fin 4} \times \texttt{Bool}$ yields link subsets $\mathcal{L}_c$ containing at most one link per plaquette (\texttt{fluctLinks\_plaquette\_disjoint}).
+  \item Naive odd/even site-parity link subsets fail plaquette-disjointness (\texttt{siteCheckerboard\_\allowbreak not\_\allowbreak plaquette\_\allowbreak disjoint}).
+  \item Partitioning $\Lambda_1$ into $8$ transverse-parity colors $c \in \texttt{Fin 4} \times \texttt{Bool}$ yields link subsets $\mathcal{L}_c$ containing at most one link per plaquette (\texttt{fluctLinks\_\allowbreak plaquette\_\allowbreak disjoint}).
   \item Under \texttt{chromaticSplitEquiv N $\Lambda$ c}, the concrete Wilson measure \texttt{boxWilsonMeasure N $\beta$ $\Lambda$} disintegrates into an exact product kernel $\bigotimes_{e \in \mathcal{L}_c} \mu_{N,\beta,M_e(\bar{U})}$ conditional on the complementary links $\bar{U}$, with zero volume loss in fiber LSI and fiber Poincar\'e tensorization.
 \end{enumerate}
 \end{theorem}
@@ -297,7 +298,7 @@ Let $N \ge 2$ and $\beta > 0$. Under a $2^d$-cell scale-doubling ($a \to 2a$) re
 
 \begin{theorem}[Simultaneous Non-Vacuity Witnesses; \texttt{PaperCrownJewels}]
 \label{thm:witness}
-All hypothesis bundles across Theorems~\ref{thm:w818}--\ref{thm:trichotomy} are simultaneously inhabited by explicit finite witnesses on \texttt{box22} ($L=2$, open and periodic \texttt{V3.PerConfigV3}), single-link $\SU(N)$ fibers ($N \in \{2,3,4\}$), \texttt{su2RadialMeasure 30}, \texttt{saddleMeasure 10}, and concrete coupling values $\beta \in \{1/24, 1/20, 1/10, 1/4, 2, 10\}$ (where $\beta = 10$ yields explicit verified brackets separating $\beta_{\mathrm{eff}}^{\SU(3)}(2a) \in (9.4, 9.55) < \beta_{\mathrm{eff}}^{\SU(2)}(2a) \in (9.7, 9.8) < \beta_{\mathrm{eff}}^{\U(1)}(2a) = 10 < \beta_{\mathrm{tree}}^{5\mathrm{D}}(2a) = 20$).
+All hypothesis bundles across Theorems~\ref{thm:w818}--\ref{thm:trichotomy} are simultaneously inhabited by explicit finite witnesses on \texttt{box22} ($L=2$, open and periodic \texttt{V3.\allowbreak PerConfigV3}), single-link $\SU(N)$ fibers ($N \in \{2,3,4\}$), \texttt{su2Radial\allowbreak Measure 30}, \texttt{saddle\allowbreak Measure 10}, and concrete coupling values $\beta \in \{1/24,\allowbreak 1/20,\allowbreak 1/10,\allowbreak 1/4,\allowbreak 2,\allowbreak 10\}$ (where $\beta = 10$ yields explicit verified brackets separating $\beta_{\mathrm{eff}}^{\SU(3)}(2a) \in (9.4, 9.55)$, $\beta_{\mathrm{eff}}^{\SU(2)}(2a) \in (9.7, 9.8)$, $\beta_{\mathrm{eff}}^{\U(1)}(2a) = 10$, and $\beta_{\mathrm{tree}}^{5\mathrm{D}}(2a) = 20$ in strict increasing order).
 \end{theorem}
 
 % ==============================================================================
@@ -314,7 +315,7 @@ Two safeguards proved decisive in maintaining mathematical fidelity:
 \end{itemize}
 
 \subsection{Kernel Replay Metrics and Quarantine Audit}
-To keep individual verification runs inside the 120-second strict checker budget while still permitting a single umbrella replay, \texttt{YangMillsMassGap.PaperCrownJewels} is factored into three modular sub-manifests (Table~\ref{tab:metrics}).
+To keep individual verification runs inside the 120-second strict checker budget while still permitting a single umbrella replay, \texttt{YangMillsMassGap.\allowbreak PaperCrownJewels} is factored into three modular sub-manifests (Table~\ref{tab:metrics}).
 All unfinished or schematic modules---specifically frozen WIP files \texttt{UnconditionalWilsonLSI4DFullBE} (\texttt{YM-W812}), \texttt{SUNFrustratedDoubleWellAndAxialLSI} (\texttt{YM-W1403}), and unverified abstract RG stubs (\texttt{YM-W902}--\texttt{YM-W920})---are strictly excluded from the 73-module transitive import closure.
 
 \begin{table}[t]
