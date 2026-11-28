@@ -1,0 +1,350 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ReTr}{\operatorname{Re}\operatorname{Tr}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\LSI}{\mathrm{LSI}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+
+\title{\textbf{Sharp Single-Scale Obstructions, Compact-Fiber Functional Dichotomies, and Chromatic Two-Scale Renormalization in 4D $\SU(N)$ Lattice Yang--Mills:\\A Kernel-Verified Lean~4 Formalization}}
+
+\author{
+  Zixuan Peng \\
+  \small University of Pennsylvania \\
+  \small \href{mailto:pzx@upenn.edu}{\texttt{pzx@upenn.edu}} \\
+  \small \texttt{repository-url-placeholder}
+}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a machine-checked, Mathlib4-grounded formalization of finite-volume four-dimensional $\SU(N)$ Wilson lattice gauge theory in Lean~4 (\texttt{v4.36.0}), spanning 73 transitive project modules and 10{,}599 kernel-replayed declarations with zero \texttt{sorry}, zero custom axioms (strictly \texttt{[propext, Classical.choice, Quot.sound]}), and zero compile-time code execution.
+Rather than claiming progress on the non-perturbative continuum mass gap, our formalization maps the exact analytical boundary where single-scale functional-inequality methods break down and isolates the coarse-marginal bottleneck required for multiscale renormalization.
+Specifically, we formally verify four coupled results:
+(i)~a sharp characterization of the single-scale strong-coupling regime, tightening the ungauged Bakry--\'Emery threshold via a 4-corner orthant Frobenius decomposition ($0 \le \beta < N^2/(4(3+\sqrt{57})) \approx N^2/42.20$, plaquette bound $N^2/37.17$), proving a universal $\pi$-flux checkerboard saddle obstruction at $\beta > N^2/32$ on both open boxes and periodic tori, and establishing temporal-axial gauge improvements ($24 \to 12$ co-plaquettes in Dobrushin uniqueness and $N^2/(4(4+2\sqrt{7})) \approx N^2/37.166$ in Bakry--\'Emery curvature);
+(ii)~a sharp compact-group fiber dichotomy on aligned single-link $\SU(2)$ Weyl radial marginals at weak coupling ($\kappa \to \infty$), proving that global Poincar\'e grows linearly ($\ge \kappa/256$) across $[0,\pi]$ whereas global Log-Sobolev (LSI) hits an $O(1)$ antipodal entropy ceiling ($\le 10^9$ for $\kappa \ge 12$) and recovers linear scaling ($\ge \kappa/3$) only after small-field conditioning on $[0,\pi/2]$, alongside exponential $\le C_N e^{-\frac{3}{20}\beta/N}$ collapse of both fiber constants on frustrated 6-staple double wells for all $N \ge 3$ (after formalization uncovered an $N \ge 4$ diagonal phase-detour flaw in a naive $\SU(3)$-embedded blueprint);
+(iii)~exact 8-color (\texttt{Fin 4 $\times$ Bool}) plaquette-disjoint chromatic disintegration of the 4D Wilson measure (disproving naive site-checkerboard independence), paired with zero-loss two-scale conditional LSI/Poincar\'e decompositions and concrete 4D lattice Helffer--Sj\"ostrand bridges on both open boxes and periodic tori;
+and (iv)~formal ``super-filter'' isolation theorems showing that 4D $\U(1)$ and 5D $\SU(N)$ pass the chromatic fluctuation step identically, together with an exact scale-doubling ($a \to 2a$) stiffness trichotomy $\beta_{\mathrm{eff}}^{\SU(N)}(2a) < \beta_{\mathrm{eff}}^{\U(1)}(2a) = \beta < \beta_{\mathrm{tree}}^{5\mathrm{D}}(2a) = 2\beta$ driven by the one-loop non-Abelian shift $\Delta\beta_{\text{1-loop}}^{\SU(N)} = -\frac{11N^2}{12\pi^2}\log 2 < -N^2/20 < 0$.
+We explicitly isolate the remaining non-perturbative crossover across $g_K^2 \sim O(1)$ (Wall~2) as open.
+\end{abstract}
+
+\tableofcontents
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+Constructing four-dimensional continuum $\SU(N)$ Yang--Mills theory and proving a positive mass gap remains one of the central open problems in mathematical physics~\cite{JaffeWitten2000}. On a finite four-dimensional hypercubic lattice $\Lambda \subset \mathbb{Z}^4$, the Wilson lattice gauge measure~\cite{Wilson1974} at inverse coupling $\beta \ge 0$ is well-defined as an explicit Boltzmann tilt of product Haar measure on $\SU(N)^{\Lambda_1}$. At sufficiently strong coupling ($\beta \ll N^2$), uniqueness of the infinite-volume Gibbs state, exponential decay of correlations, and a positive spectral gap have been known since the cluster expansions of Osterwalder and Seiler~\cite{OsterwalderSeiler1978} and Dobrushin's uniqueness criterion~\cite{Dobrushin1968}. More recently, functional-inequality and stochastic-quantization approaches---notably Bakry--\'Emery curvature-dimension bounds~\cite{BakryEmery1985}, Helffer--Sj\"ostrand covariance representations~\cite{HelfferSjostrand1994}, Langevin dynamics and Makeenko--Migdal loop equations~\cite{Chatterjee2019,ShenZhuZhu2023}, and multiscale renormalization-group Log-Sobolev methods~\cite{Balaban1984,BauerschmidtBodineau2019}---have revitalized rigorous probability on lattice gauge fields.
+
+Yet two persistent pathologies affect both informal arguments and recent automated-reasoning attempts on 4D Yang--Mills:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Single-scale fixation:} Refining strong-coupling thresholds by constant factors at fixed lattice spacing cannot approach the continuum limit $\beta \to \infty$ ($a \to 0$).
+  \item \textbf{Super-filter blindness:} Local Gaussian or small-field positivity arguments often apply verbatim to 4D $\U(1)$ lattice gauge theory (which exhibits a deconfined massless photon phase at large $\beta$~\cite{Guth1980,FrohlichSpencer1982}) and 5D $\SU(N)$ lattice gauge theory (which is non-renormalizable and deconfined at weak coupling). Any proof architecture claiming a uniform mass gap must rigorously fail on both models.
+\end{enumerate}
+
+In this paper, we report a fully machine-checked Lean~4 / Mathlib4 formalization (\texttt{YangMillsMassGap.PaperCrownJewels}) built directly on concrete Mathlib Haar measures (\texttt{Matrix.specialUnitaryGroup}, \texttt{Measure.haar}, \texttt{Measure.pi}) with zero custom axioms and full kernel replay~\cite{Mathlib4}.
+Rather than asserting an unconditional solution to the continuum mass gap, our library achieves two complementary goals: (1)~it provides a verified mathematical anatomy of why single-scale curvature and single-link fiber LSI fail at weak coupling, and (2)~it builds an exact 4D chromatic two-scale functional-inequality bridge paired with formal 4D~$\U(1)$ and 5D~$\SU(N)$ super-filters and a scale-doubling ($a \to 2a$) asymptotic-freedom separation.
+
+\subsection*{Summary of Main Contributions}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Sharp Single-Scale Boundary (Section~\ref{sec:single-scale}):} We tighten the ungauged 4D $\SU(N)$ single-scale Bakry--\'Emery threshold from the standard $N^2/48$ to $N^2/(4(3+\sqrt{57})) \approx N^2/42.20$ (with an $N^2/37.17$ orthant plaquette bound), prove a universal $\pi$-flux checkerboard saddle no-go barrier for all $\beta > N^2/32$ across both open boxes and periodic tori, and verify temporal-axial gauge improvements ($24 \to 12$ co-plaquettes in Dobrushin uniqueness and $N^2/(4(4+2\sqrt{7})) \approx N^2/37.166$ in Bakry--\'Emery curvature on open boxes).
+  \item \textbf{Compact-Fiber Dichotomy and Frustrated Collapse (Section~\ref{sec:fibers}):} On well-conditioned single-link $\SU(2)$ fibers ($\mathrm{d}\rho_\kappa(\theta) \propto \sin^2\theta\,e^{\kappa\cos\theta}\dd\theta$), we prove that global Poincar\'e grows linearly ($\ge \kappa/256$ on $[0,\pi]$) while global LSI hits an $O(1)$ ceiling ($\le 10^9$ for $\kappa \ge 12$) due to antipodal entropy cancellation, recovering $\gamma_{\mathrm{sf}}(\kappa) \ge \kappa/3$ only on the small-field hemisphere $[0,\pi/2]$.
+  For frustrated 6-staple configurations at all $N \ge 3$, we prove exponential collapse $\le C_N e^{-\frac{3}{20}\beta/N}$ of both fiber Poincar\'e and LSI---and document a subtle $N \ge 4$ diagonal phase-detour counterexample caught during formalization.
+  \item \textbf{4D Chromatic Disintegration and Two-Scale Bridges (Section~\ref{sec:twoscale}):} We disprove naive odd/even site-checkerboard independence for 4-link plaquettes, prove exact 8-color (\texttt{Fin 4 $\times$ Bool}) product factorization of the 4D Wilson measure for all $\beta \in \R$, and verify both two-scale conditional LSI (with Peierls splitting) and two-scale conditional Poincar\'e wired via a $2 \times 2$ Witten--Helffer--Sj\"ostrand Schur complement to concrete 4D open-box and periodic-torus Helffer--Sj\"ostrand covariance decay.
+  \item \textbf{Dual Super-Filters and $a \to 2a$ RG Trichotomy (Section~\ref{sec:rg}):} We formally prove inside Lean that both 4D~$\U(1)$ and 5D~$\SU(N)$ pass the chromatic fluctuation step identically (isolating the mass gap strictly to the coarse marginal $\gamma_{\mathrm{coarse}}$), and verify the exact $a \to 2a$ weak-coupling trichotomy $\beta_{\mathrm{eff}}^{\SU(N)}(2a) < \beta_{\mathrm{eff}}^{\U(1)}(2a) = \beta < \beta_{\mathrm{tree}}^{5\mathrm{D}}(2a) = 2\beta$ with $\Delta\beta_{\text{1-loop}}^{\SU(N)} = -\frac{11N^2}{12\pi^2}\log 2 < -N^2/20 < 0$.
+  \item \textbf{Defense-in-Depth Verification Architecture (Section~\ref{sec:verification}):} We detail the multi-agent formalization harness combining compile-time code-execution bans, deny-by-default OS sandboxing, standalone \texttt{Kernel.Environment.replay}, SHA-256 statement pinning, and independent adversarial red-team supervision.
+\end{itemize}
+
+% ==============================================================================
+\section{Preliminaries and Concrete Formalization Setup}
+\label{sec:prelim}
+% ==============================================================================
+
+\subsection{4D $\SU(N)$ Wilson Lattice Gauge Theory in Mathlib4}
+Let $N \ge 2$, and let $\SU(N) = \texttt{Matrix.specialUnitaryGroup (Fin N) }\C$ equipped with its normalized bi-invariant Haar probability measure $\mu_{\mathrm{Haar}}$ (\texttt{SUNHaar.sunHaarMeasure N}) and bi-invariant metric $g_1$ induced by the Frobenius inner product on $\su(N)$.
+We work on two concrete four-dimensional finite lattice geometries:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Open finite boxes} (\texttt{SymmetricBox $\Lambda$}): finite hypercubic boxes with free boundary conditions, where temporal links form a cycle-free spanning forest ($U_0 = I$ fixes temporal-axial gauge with no residual Polyakov-loop holonomies).
+  \item \textbf{Periodic 4-tori} (\texttt{V3.PerTorusV3 $\Lambda$}): finite tori $\T^4_L$ supporting translation invariance, exact $\pi$-flux checkerboard saddles, and iterated thermodynamic limits $\lim_{L_s \to \infty}\lim_{L_t \to \infty}$.
+\end{itemize}
+Given link configurations $U = (U_e)_{e \in \Lambda_1} \in \SU(N)^{\Lambda_1}$, each elementary plaquette $p = (e_1,e_2,e_3,e_4)$ carries the holonomy $U_p = U_{e_1} U_{e_2} U_{e_3}^\dagger U_{e_4}^\dagger$. The concrete Wilson probability measure (\texttt{boxWilsonMeasure N $\beta$ $\Lambda$} on open boxes, and its periodic counterpart on \texttt{PerTorusV3}) is defined as
+\begin{equation}
+  \mathrm{d}\mu_{N,\beta,\Lambda}(U)
+  = \frac{1}{Z_{N,\beta,\Lambda}}
+    \exp\!\left( \frac{\beta}{N} \sum_{p \in \Lambda_2} \ReTr(U_p) \right)
+    \prod_{e \in \Lambda_1} \dd\mu_{\mathrm{Haar}}(U_e).
+\end{equation}
+A probability measure $\mu$ equipped with a carr\'e du champ $\Gamma(f,f)$ satisfies the \emph{Poincar\'e inequality} $\mathrm{PI}(\lambda)$ if $\Var_\mu(f) \le \frac{1}{\lambda}\int \Gamma(f,f)\dd\mu$, and the \emph{Log-Sobolev inequality} $\LSI(\gamma)$ if $\Ent_\mu(f^2) \le \frac{2}{\gamma}\int \Gamma(f,f)\dd\mu$ for smooth test functions $f$.
+
+\subsection{Kernel Verification and Anti-Cheat Discipline}
+Because Lean~4 executes metaprograms during elaboration and permits axiom or wrapper shortcuts, every theorem in our flagship manifest \texttt{YangMillsMassGap.PaperCrownJewels} passes a four-stage verification gate implemented in \texttt{tools/check-lean.mjs} and \texttt{lean/CheckLemma.lean}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Compile-time code-execution ban:} Both comment-stripped and raw source files (preventing raw-string \texttt{r\#"..."\#} bypasses) are scanned over the entire transitive project import closure to reject \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{opaque}, \texttt{unsafe}, \texttt{native\_decide}, \texttt{\#eval}, \texttt{\#guard}, \texttt{run\_cmd}/\texttt{run\_elab}, \texttt{initialize}, \texttt{simproc}, \texttt{meta}, \texttt{IO}/\texttt{System}, and \texttt{set\_option debug.*}.
+  \item \textbf{OS-level build sandboxing:} On macOS, \texttt{lake build} and kernel auditing execute under a deny-by-default \texttt{sandbox-exec} Seatbelt profile that blocks network access, keychain access, and writes outside \texttt{lean/.lake/build} (excluding \texttt{bin/}).
+  \item \textbf{Full kernel replay and axiom audit:} \texttt{CheckLemma.lean} invokes \texttt{Kernel.Environment.replay} across all transitive project declarations (10{,}599 declarations across 73 modules for the full manifest) and verifies via \texttt{Lean.collectAxioms} that only Lean's three foundational axioms \texttt{[propext, Classical.choice, Quot.sound]} appear.
+  \item \textbf{Cryptographic statement pinning and non-vacuity:} Each verified theorem's canonical kernel statement DAG is hashed via SHA-256 and pinned in \texttt{data/statement-hashes.json}, and concrete simultaneous witness theorems instantiate all hypotheses at explicit $(N, L, \beta)$ values to rule out vacuous hypothesis bundles.
+\end{enumerate}
+
+% ==============================================================================
+\section{Sharp Boundaries of Single-Scale Strong-Coupling Methods}
+\label{sec:single-scale}
+% ==============================================================================
+
+In standard single-scale Bakry--\'Emery analysis on $\SU(N)^{\Lambda_1}$~\cite{ShenZhuZhu2023}, the intrinsic positive Ricci curvature of $\SU(N)$ competes directly against the negative eigenvalues of the Wilson action Hessian $\Hess S_\beta$. Using a triangle-inequality estimate on each plaquette yields positive curvature for $0 \le \beta < N^2/48$. Our first group of theorems (\texttt{SingleScaleObstructions}) sharpens this regime and proves a matching universal ceiling.
+
+\begin{theorem}[Orthant-Corner Hessian Sharpening; \texttt{YM-W818}]
+\label{thm:w818}
+Let $N \ge 2$ and let $\Lambda$ be an open 4D box (\texttt{SymmetricBox $\Lambda$}). Decomposing the 4-link plaquette Hessian into its 4-corner orthant Frobenius blocks in the $g_1$ metric tightens the single-plaquette curvature constant from $N^2/48$ to $N^2/37.17$, yielding a $|\Lambda|$-uniform ungauged Bakry--\'Emery curvature lower bound on \texttt{boxWilsonMeasure} for all
+\begin{equation}
+  0 \le \beta < \frac{N^2}{4(3 + \sqrt{57})} \approx \frac{N^2}{42.20}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Universal Single-Scale $\pi$-Flux Ceiling; \texttt{YM-W820}]
+\label{thm:w820}
+For every $N \ge 2$, on both periodic 4-tori \texttt{V3.PerTorusV3 $\Lambda$} and open boxes \texttt{SymmetricBox $\Lambda$}, there exists an explicit $\pi$-flux checkerboard gauge configuration, a horizontal tangent direction $X \in \su(N)^{\Lambda_1}$, and a local gauge-invariant $C^3$ O'Neill $\Gamma_2$ test observable witnessing strictly negative Bakry--\'Emery curvature for all
+\begin{equation}
+  \beta > \frac{N^2}{32}
+\end{equation}
+(exact on every finite periodic torus, and asymptotic as $L \to \infty$ on open boxes). Consequently, no single-scale ungauged Bakry--\'Emery curvature-dimension argument can cross $\beta = N^2/32$ toward the continuum limit $\beta \to \infty$.
+\end{theorem}
+
+Gauge fixing on open finite boxes removes temporal-link degrees of freedom and strictly widens both Dobrushin and Bakry--\'Emery strong-coupling windows, though still within finite $\beta = O(N^2)$:
+
+\begin{theorem}[Temporal-Axial Gauge Improvements on Open Boxes; \texttt{YM-W1020}, \texttt{YM-W819}]
+\label{thm:axial}
+Let $N \ge 2$ and let $\Lambda$ be an open 4D box (\texttt{SymmetricBox $\Lambda$}) with free boundary conditions. Setting $U_0 = I$ along the cycle-free temporal forest induces an exact measure-preserving equivalence with \texttt{Defs.boxWilsonExpectation} and \texttt{Defs.wilsonOSConnectedTwoPoint}, yielding:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Exact $2\times$ Dobrushin widening (\texttt{YM-W1020}):} Co-plaquette incidence drops from $24 \to 12$ per spatial link, establishing Dobrushin total-variation contraction whenever $14\,c_1(N,\beta) < 1$ (covering $\beta < \operatorname{arctanh}(1/14)$ uniformly in $N \ge 2$ and $\beta = 0.10$ at $N=2$), with $|\Lambda|$-uniform exponential clustering $m_{\mathrm{ax}} > 0$, infinite-volume Gibbs uniqueness, and an $L_s$-uniform $L^2$ transfer-operator spectral gap.
+  \item \textbf{Gauge-fixed Bakry--\'Emery break (\texttt{YM-W819}):} Eliminating temporal-link Hessian cross-terms pushes the $|\Lambda|$-uniform axial Bakry--\'Emery / weighted Helffer--Sj\"ostrand decay threshold strictly past Theorem~\ref{thm:w818} to
+  \begin{equation}
+    0 \le \beta < \frac{N^2}{4(4 + 2\sqrt{7})} \approx \frac{N^2}{37.166}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorems~\ref{thm:w818}--\ref{thm:axial} are consolidated in the frozen baseline module \texttt{SingleScaleBaseline} (\texttt{YM-W1501}), establishing that further constant-sharpening in single-scale strong coupling cannot cross into $\beta \gg N^2$.
+
+% ==============================================================================
+\section{Compact-Group Fiber Dichotomy and Frustrated Collapse}
+\label{sec:fibers}
+% ==============================================================================
+
+Conditioning the 4D Wilson measure on all links outside an independent link subset yields single-link conditional probability fibers on $\SU(N)$ of Von Mises--Fisher type:
+\begin{equation}
+  \mathrm{d}\mu_{N,\beta,M}(U) \propto \exp\!\left( \frac{\beta}{N} \ReTr(M U^\dagger) \right) \dd\mu_{\mathrm{Haar}}(U),
+\end{equation}
+where $M = \sum_{p \ni e} S_{p,e} \in M_N(\C)$ is the 6-staple environment matrix surrounding link $e$.
+Naively, one might expect that at weak coupling ($\beta \to \infty$), an aligned single-well staple ($M = 6 I_N$) should produce $\Theta(\beta)$ Log-Sobolev stiffness uniformly on the fiber. Formalization in Lean~4 uncovered a sharp functional-inequality obstruction inherent to compact Lie groups.
+
+\begin{theorem}[$\SU(2)$ Well-Conditioned Poincar\'e vs.\ LSI Dichotomy; \texttt{YM-W1504}]
+\label{thm:su2-dichotomy}
+Consider the exact 1D Weyl radial class-function marginal of an aligned single-link $\SU(2)$ fiber,
+\begin{equation}
+  \mathrm{d}\rho_\kappa(\theta) \propto \sin^2\theta\, e^{\kappa \cos\theta} \dd\theta, \qquad \theta \in [0,\pi],
+\end{equation}
+where $\kappa = \Theta(\beta)$ is the effective staple strength (\texttt{su2RadialMeasure $\kappa$}), and its small-field restriction $\rho_\kappa^{\mathrm{sf}}$ to $[0,\pi/2]$ (\texttt{su2RadialSFMeasure $\kappa$}). Then:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Antipodal Bakry--\'Emery failure:} Pointwise Bakry--\'Emery curvature turns negative on the antipodal cap (specifically at $\theta = 2\pi/3$) for all $\kappa > 16/3$ (and on full $\SU(N)$ fibers with $M = 6I_N$ for all $N \ge 2$, $\beta > N^2/12$).
+  \item \textbf{Global $\Theta(\kappa)$ Poincar\'e:} Despite negative antipodal curvature, the global Poincar\'e constant on the entire compact interval $[0,\pi]$ grows linearly: $\lambda_{\mathrm{PI}}(\rho_\kappa) \ge \kappa / 256$ for all $\kappa \ge 1$.
+  \item \textbf{Global $O(1)$ LSI ceiling:} In sharp contrast, the global Log-Sobolev constant on $[0,\pi]$ cannot grow linearly in $\kappa$: $\gamma_{\LSI}(\rho_\kappa) \le 10^9$ for all $\kappa \ge 12$.
+  \item \textbf{Small-field $\Theta(\kappa)$ LSI recovery:} Conditioning on the small-field hemisphere $[0,\pi/2]$ restores linear growth: $\gamma_{\LSI}(\rho_\kappa^{\mathrm{sf}}) \ge \kappa / 3$ for all $\kappa \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Mechanism of the Antipodal Ceiling]
+On $[0,\pi]$, placing a localized test perturbation of mass $\varepsilon$ on the exponentially rare antipodal cap ($\rho_\kappa(\text{cap}) \sim e^{-2\kappa}$) generates a logarithmic entropy penalty $\Ent(f^2) \sim \varepsilon \log(1/\rho_\kappa(\text{cap})) \sim \varepsilon \kappa$ that cancels the $\Theta(\kappa)$ Dirichlet energy across the neck, capping $\gamma_{\LSI}(\rho_\kappa)$ at $O(1)$. Because variance lacks the $\log(1/p)$ factor, global Poincar\'e sees through the antipodal cap and scales as $\Theta(\kappa)$. Thus, even for zero-frustration aligned staples, linear-in-$\beta$ LSI on compact gauge groups requires small-field Peierls truncation, whereas linear-in-$\beta$ Poincar\'e holds globally.
+\end{remark}
+
+When the staple matrix $M$ becomes singular or frustrated, fiber stability collapses far more severely:
+
+\begin{theorem}[Singular Haar Collapse and Frustrated $N \ge 3$ Exponential Collapse; \texttt{YM-W1504}]
+\label{thm:frustrated}
+For the concrete single-link fiber measure \texttt{singleLinkFiberMeasure N $\beta$ M} on $\SU(N)$ with intrinsic carr\'e du champ \texttt{sunGammaIntrinsic N}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Singular staple ($M = 0$, all $N \ge 2$):} The conditional law collapses to flat $\SU(N)$ Haar measure with $\beta$-independent $\Theta(N)$ curvature/gap.
+  \item \textbf{Frustrated 6-staple double well (all $N \ge 3$):} Using rank-adapted witnesses $A_{\mathrm{odd}} = e^{i\pi(N-1)/N} I_N$ (for odd $N \ge 3$) and $A_{\mathrm{even}} = \operatorname{diag}(e^{i\pi(N-2)/(N-1)}, \dots, 1)$ (for even $N \ge 4$), there exists a frustrated 6-staple configuration with energy barrier $\Delta E \ge 3/10$ forcing exponential collapse of \emph{both} the fiber Poincar\'e gap and fiber LSI constant:
+  \begin{equation}
+    \gamma_{\LSI}(\mu_{N,\beta,M}) \le \lambda_{\mathrm{PI}}(\mu_{N,\beta,M}) \le C_N \exp\!\left(-\frac{3}{20}\frac{\beta}{N}\right) \qquad (\forall\,\beta \ge 0).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Automated Counterexample Discovery in Blueprint Verification]
+During formalization of Theorem~\ref{thm:frustrated}, our initial informal blueprint proposed embedding an $\SU(3)$ center-type witness $A_3 = \operatorname{diag}(e^{2\pi i/3}, e^{2\pi i/3}, e^{2\pi i/3}, 1, \dots, 1)$ into $\SU(N)$ for all $N \ge 3$.
+Proof-search failure in Lean exposed a genuine Lie-group counterexample: at $N = 4$, the diagonal path $U_{\mathrm{opt}} = \operatorname{diag}(e^{i\theta}, e^{i\theta}, e^{i\theta}, e^{-3i\theta})$ with $\cos\theta = -\sqrt{3/8}$ beats $A_3^{\pm 1}$ ($11.0227 > 10.5$), and for $N \ge 10$ the phase detour $U_{\mathrm{bypass}} = \operatorname{diag}(-1,-1,-1, e^{i\pi/(N-3)}, \dots)$ collapses the barrier from $\Omega(\beta/N)$ to $O(\beta/N^2)$.
+Replacing $A_3$ with the full-rank parity-split witnesses $A_{\mathrm{odd}}$ and $A_{\mathrm{even}}$ restored the uniform $\Delta E \ge 3/10$ barrier verified in \texttt{ChromaticDecimationTwoScaleLSI4D.lean} (\texttt{frustrated\_double\_well\_barrier\_allN}).
+\end{remark}
+
+% ==============================================================================
+\section{4D Chromatic Two-Scale Disintegration and Functional Bridges}
+\label{sec:twoscale}
+% ==============================================================================
+
+A common geometric pitfall when lifting spin-system two-scale methods~\cite{OttoReznikoff2007,BauerschmidtBodineau2019} to 1-form lattice gauge theories is assuming odd/even site-parity decimation decouples links. Because every plaquette binds four links around a 2-cell, naive site-checkerboard subsets share plaquettes. We formally disprove naive site-checkerboard independence and construct an exact 8-color partition.
+
+\begin{theorem}[Exact 8-Color Chromatic Disintegration and Tensorization; \texttt{YM-W1504}]
+\label{thm:chromatic}
+On every open 4D box \texttt{SymmetricBox $\Lambda$} and for every $N \ge 2$ and $\beta \in \R$:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Naive odd/even site-parity link subsets fail plaquette-disjointness (\texttt{siteCheckerboard\_not\_plaquette\_disjoint}).
+  \item Partitioning $\Lambda_1$ into $8$ transverse-parity colors $c \in \texttt{Fin 4} \times \texttt{Bool}$ yields link subsets $\mathcal{L}_c$ containing at most one link per plaquette (\texttt{fluctLinks\_plaquette\_disjoint}).
+  \item Under \texttt{chromaticSplitEquiv N $\Lambda$ c}, the concrete Wilson measure \texttt{boxWilsonMeasure N $\beta$ $\Lambda$} disintegrates into an exact product kernel $\bigotimes_{e \in \mathcal{L}_c} \mu_{N,\beta,M_e(\bar{U})}$ conditional on the complementary links $\bar{U}$, with zero volume loss in fiber LSI and fiber Poincar\'e tensorization.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:chromatic} with the relative entropy chain rule~\cite{OttoReznikoff2007} and the law of total variance yields two concrete 4D multiscale composition bridges---an LSI bridge (requiring Peierls small-field splitting due to Theorem~\ref{thm:su2-dichotomy}) and a Poincar\'e/Helffer--Sj\"ostrand bridge (which directly utilizes global $\Theta(\beta)$ fiber Poincar\'e on aligned fibers).
+
+\begin{theorem}[Two-Scale Conditional LSI, Saddle Bypass, and Peierls Splitting; \texttt{YM-W1503}, \texttt{YM-W1504}]
+\label{thm:twoscale-lsi}
+If a joint measure $\mu$ on $(X,Y)$ has conditional fiber constant $\gamma_{\mathrm{fluct}} > 0$, coarse marginal constant $\gamma_{\mathrm{coarse}} > 0$, and cross-gradient coupling constants $(C_X, C_Y)$, then $\mu$ satisfies global $\LSI(\gamma_{\mathrm{eff}})$ with
+\begin{equation}
+  \gamma_{\mathrm{eff}} = \min\!\left( \frac{\gamma_{\mathrm{fluct}}}{1 + (\gamma_{\mathrm{fluct}}/\gamma_{\mathrm{coarse}}) C_Y},\; \frac{\gamma_{\mathrm{coarse}}}{C_X} \right) > 0.
+\end{equation}
+In particular:
+\begin{itemize}[leftmargin=1.5em]
+  \item On the curved-valley saddle potential $H_\beta(x,y) = \frac{1}{2}x^2 + \frac{\beta}{2}(y - \cos x)^2$ (\texttt{saddleMeasure $\beta$}), single-scale Bakry--\'Emery fails at $(\pi,0)$ for all $\beta > 1$ (Hessian eigenvalue $-9$ at $\beta = 10$), whereas two-scale composition proves global $\LSI(\beta/(1+2\beta))$ for all $\beta > 0$ ($10/21$ at $\beta = 10$).
+  \item On concrete \texttt{boxWilsonMeasure N $\beta$ $\Lambda$}, chromatic disintegration and Peierls small-field splitting (\texttt{peierls\_small\_field\_splitting}) transfer global 4D LSI to volume-uniform control of $(\gamma_{\mathrm{coarse}}, \gamma_{\mathrm{fluct}}, C_X, C_Y)$.
+\end{itemize}
+\end{theorem}
+
+\begin{theorem}[Two-Scale Conditional Poincar\'e and 4D Helffer--Sj\"ostrand Bridge; \texttt{YM-W1505}, \texttt{YM-W806}, \texttt{YM-W807}]
+\label{thm:twoscale-poincare}
+On concrete \texttt{boxWilsonMeasure N $\beta$ $\Lambda$}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item The chromatic Law of Total Variance, zero-loss heterogeneous fiber Poincar\'e tensorization, and polynomial Langevin core density hold for all $\beta \ge 0$, paired with a $2 \times 2$ Witten--Helffer--Sj\"ostrand block Schur complement~\cite{HelfferSjostrand1994} exhibiting $M^2 / (c_f \beta) \to 0$ high-frequency decoupling as $\beta \to \infty$.
+  \item Combined with Theorem~\ref{thm:su2-dichotomy}, aligned $\SU(2)$ fibers achieve global $\Theta(\beta)$ variance decay across all of $[0,\pi]$ without antipodal entropy truncation, reducing global 4D Poincar\'e uniformly in $|\Lambda|$ to uniform coarse-marginal control $\lambda_{\mathrm{coarse}} > 0$ and $(C_X, C_Y)$.
+  \item At strong coupling ($0 \le \beta < N^2/48$), concrete Galerkin Witten-Laplacian 1-form coercivity establishes $|\Lambda|$-uniform weighted Helffer--Sj\"ostrand and Osterwalder--Schrader exponential clustering on both open boxes (\texttt{YM-W806}) and periodic 4-tori \texttt{V3.PerTorusV3 $\Lambda$} surviving the iterated thermodynamic limit $\lim_{L_s\to\infty}\lim_{L_t\to\infty}$ (\texttt{YM-W807}).
+\end{enumerate}
+\end{theorem}
+
+% ==============================================================================
+\section{Dual Super-Filters and $a \to 2a$ Coarse Stiffness Trichotomy}
+\label{sec:rg}
+% ==============================================================================
+
+To enforce epistemic discipline and prevent false claims of progress on 4D non-Abelian confinement, we formalize two explicit ``super-filters''---4D Abelian $\U(1)$ and 5D non-Abelian $\SU(N)$---and prove where they agree with, and diverge from, 4D $\SU(N)$.
+
+\begin{theorem}[Dual Super-Filter Coarse-Marginal Isolation; \texttt{YM-W1504}, \texttt{YM-W1407}]
+\label{thm:superfilter}
+Both 5D $\SU(N)$ Wilson gauge theory (with verified 5D OS reflection positivity, strong-coupling area law, $\pi$-flux ceiling, 10-color \texttt{Fin 5 $\times$ Bool} plaquette-disjointness, and a continuum gapless 5D Coulomb witness with $t^{-5}/t^{-10}$ decay) and 4D $\U(1)$ gauge theory (8-color plaquette-disjointness and $O(\beta)$ small-field fluctuation curvature despite $\Ric(S^1) = 0$) pass the chromatic small-field fluctuation step identically to 4D $\SU(N)$.
+Because $\gamma_{\mathrm{eff}} \le \gamma_{\mathrm{coarse}}/C_X$, any proof of a uniform mass gap separating 4D $\SU(N)$ from 4D $\U(1)$ and 5D $\SU(N)$ must enter strictly through volume-uniform control of the coarse marginal $\gamma_{\mathrm{coarse}} > 0$.
+\end{theorem}
+
+Under a genuine scale-doubling ($a \to 2a$) block-plaquette coarse-graining step, the three theories separate cleanly:
+
+\begin{theorem}[Scale-Doubling $a \to 2a$ Coarse Stiffness Trichotomy; \texttt{YM-W1506}]
+\label{thm:trichotomy}
+Let $N \ge 2$ and $\beta > 0$. Under a $2^d$-cell scale-doubling ($a \to 2a$) renormalization step:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Classical dimensional filter:} Both $2^d$-cell quadratic matching and nonlinear $2 \times 2$ $\SU(N)$ Wilson holonomy matching (\texttt{expSU}) determine the unique tree-level scaling
+  \begin{equation}
+    \beta_{\mathrm{tree}}(2a) = 2^{d-4}\beta \qquad (d \in \{2,3,4,5\}),
+  \end{equation}
+  driving 5D $\SU(N)$ ($d=5 \implies 2^k\beta \to \infty$) toward weak-coupling deconfinement while leaving $d=4$ classically marginal ($2^0\beta = \beta$).
+  \item \textbf{Abelian 4D $\U(1)$ one-loop stasis:} On periodic 4-tori $\T^4_M$ ($M \ge 3$), Bochner--Weitzenb\"ock decoupling and shift invariance of $S^1$ Haar measure force $\Delta\beta_{\text{1-loop}}^{\U(1)}(a \to 2a) = 0$.
+  \item \textbf{Non-Abelian 4D $\SU(N)$ asymptotic-freedom drift:} Driven by non-vanishing Lie brackets ($[T_1,T_2]=T_3 \neq 0$ in $\su(N)$) and the 12:1 paramagnetic coefficient $b_0(N) = \frac{11N}{48\pi^2}$ (\texttt{YM-W916}), the single-step weak-coupling one-loop shift satisfies
+  \begin{equation}
+    \Delta\beta_{\text{1-loop}}^{\SU(N)}(a \to 2a)
+    = -\frac{11 N^2}{12\pi^2}\log 2
+    < -\frac{N^2}{20} < 0.
+  \end{equation}
+  \item \textbf{Unified ordering:} Consequently, for every $N \ge 2$ and $\beta > 0$,
+  \begin{equation}
+    \beta_{\mathrm{eff}}^{\SU(N)}(2a)
+    \;<\; \beta_{\mathrm{eff}}^{\U(1)}(2a) = \beta
+    \;<\; \beta_{\mathrm{tree}}^{5\mathrm{D}}(2a) = 2\beta.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Simultaneous Non-Vacuity Witnesses; \texttt{PaperCrownJewels}]
+\label{thm:witness}
+All hypothesis bundles across Theorems~\ref{thm:w818}--\ref{thm:trichotomy} are simultaneously inhabited by explicit finite witnesses on \texttt{box22} ($L=2$, open and periodic \texttt{V3.PerConfigV3}), single-link $\SU(N)$ fibers ($N \in \{2,3,4\}$), \texttt{su2RadialMeasure 30}, \texttt{saddleMeasure 10}, and concrete coupling values $\beta \in \{1/24, 1/20, 1/10, 1/4, 2, 10\}$ (where $\beta = 10$ yields explicit verified brackets separating $\beta_{\mathrm{eff}}^{\SU(3)}(2a) \in (9.4, 9.55) < \beta_{\mathrm{eff}}^{\SU(2)}(2a) \in (9.7, 9.8) < \beta_{\mathrm{eff}}^{\U(1)}(2a) = 10 < \beta_{\mathrm{tree}}^{5\mathrm{D}}(2a) = 20$).
+\end{theorem}
+
+% ==============================================================================
+\section{Verification Architecture, Metrics, and Open Frontier}
+\label{sec:verification}
+% ==============================================================================
+
+\subsection{Multi-Agent Verification Workflow and Adversarial Red-Teaming}
+The library was developed within a DAG-structured formalization board (\emph{Yang--Mills Mass Gap Open}, 331 tracked gaps with 275 verified and hash-pinned as of November 2026) orchestrated over MCP tools across sandboxed host and containerized prover harnesses.
+Two safeguards proved decisive in maintaining mathematical fidelity:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Protected-file guards and immutable specifications:} Core definitions (\texttt{Defs.lean}, \texttt{V3Defs.lean}), kernel checkers (\texttt{CheckLemma.lean}, \texttt{tools/check-lean.mjs}), and statement-pinning tools are write-protected both via OS sandbox rules and post-run snapshot guards, forcing provers to work strictly inside isolated \texttt{Outside/} and \texttt{Research/} namespaces.
+  \item \textbf{Independent read-only adversarial supervision:} A decoupled red-team supervisor periodically inspects board state, diffs, and editable \texttt{Research/} statements---posting warnings back to the orchestrator and desk whenever tautological sub-gaps or vacuous hypotheses appear.
+\end{itemize}
+
+\subsection{Kernel Replay Metrics and Quarantine Audit}
+To keep individual verification runs inside the 120-second strict checker budget while still permitting a single umbrella replay, \texttt{YangMillsMassGap.PaperCrownJewels} is factored into three modular sub-manifests (Table~\ref{tab:metrics}).
+All unfinished or schematic modules---specifically frozen WIP files \texttt{UnconditionalWilsonLSI4DFullBE} (\texttt{YM-W812}), \texttt{SUNFrustratedDoubleWellAndAxialLSI} (\texttt{YM-W1403}), and unverified abstract RG stubs (\texttt{YM-W902}--\texttt{YM-W920})---are strictly excluded from the 73-module transitive import closure.
+
+\begin{table}[t]
+\centering
+\caption{Standalone \texttt{Kernel.Environment.replay} verification metrics on Lean \texttt{v4.36.0} / Mathlib4 \texttt{v4.36.0} (Apple M1 Max, 64\,GB). All modules depend solely on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry} and zero forbidden tokens.}
+\label{tab:metrics}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Manifest Module} & \textbf{Scope} & \textbf{Project Decls} & \textbf{Replay Time} \\
+\midrule
+\texttt{CrownJewelsPart1\_SingleScaleAndFibers} & Sections~\ref{sec:single-scale}--\ref{sec:fibers} & 8{,}272 & $\sim 58\text{ s}$ \\
+\texttt{CrownJewelsPart2\_TwoScale4D} & Section~\ref{sec:twoscale} & 7{,}685 & $\sim 50\text{ s}$ \\
+\texttt{CrownJewelsPart3\_RGTrichotomy} & Section~\ref{sec:rg} & 8{,}432 & $\sim 115\text{ s}$ \\
+\midrule
+\texttt{PaperCrownJewels} (Full Umbrella, 73 modules) & All 14 Theorems & \textbf{10{,}599} & $\sim 129\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Open Frontier: Wall~2 ($g_K^2 \sim O(1)$ Non-Perturbative Crossover)}
+We emphasize explicitly that this formalization \textbf{does not prove the 4D continuum Yang--Mills mass gap ($\Delta > 0$)}.
+Taken together, Theorems~\ref{thm:w820}--\ref{thm:trichotomy} sharpen the exact open boundary (\emph{Wall~2}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item Single-scale Bakry--\'Emery cannot pass $\beta = N^2/32$ (Theorem~\ref{thm:w820}), and single-link conditional fibers collapse exponentially on frustrated $N \ge 3$ staples (Theorem~\ref{thm:frustrated}).
+  \item Chromatic two-scale composition transfers any uniform mass gap strictly to the coarse marginal $\gamma_{\mathrm{coarse}}$ (Theorems~\ref{thm:twoscale-lsi}--\ref{thm:superfilter}).
+  \item While Theorem~\ref{thm:trichotomy} verifies the strictly negative perturbative one-loop drift $\Delta\beta_{\text{1-loop}}^{\SU(N)} < -N^2/20 < 0$ pushing $g_k^2 \sim 2N/\beta_k$ upward toward strong coupling, iterating exact non-perturbative block-spin renormalization steps~\cite{Balaban1984}---controlling large-field polymer activities, Gribov/frustrated regions, and effective-action remainders uniformly in $|\Lambda|$ and bare spacing $a \to 0$ as $g_k^2$ crosses $g_K^2 \sim O(1)$ into our verified strong-coupling Helffer--Sj\"ostrand basin ($\beta_K < N^2/48$)---remains completely open.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
